@@ -645,7 +645,8 @@ func (a *Authorizer) trustAccepts(p VerifiedPrincipal, now int64) bool {
 // secret, constant-time; (2) subject validity + deployment admission; (3) immutable
 // server-operation route lookup; (4) sealed assertion trust + expiry against the owned clock;
 // (5) sealed capabilities parsed + partition/realm/capability binding; (6) atomic replay consume
-// LAST, only after every prior check passes, so a failed attempt cannot poison a nonce.
+// LAST, only after every prior check passes, so a failed attempt cannot poison a nonce, and only
+// while ctx is live, so a request its caller has abandoned does not spend its nonce.
 // Non-disclosing: every failure is the one denial of op (denial), whichever check refused it.
 // bodyPartition is the op-specific partition (compare-only).
 func (a *Authorizer) Authorize(ctx context.Context, principal VerifiedPrincipal, op OperationID, bodyPartition string) (Identity, error) {
@@ -674,7 +675,6 @@ func (a *Authorizer) denial(op OperationID) error {
 // authorize runs Authorize's checks in the order its doc gives and returns ErrDenied from the
 // first that fails; Authorize turns that into op's one denial.
 func (a *Authorizer) authorize(ctx context.Context, principal VerifiedPrincipal, op OperationID, bodyPartition string) (Identity, error) {
-	_ = ctx
 	// nil-seam fail-closed.
 	if a == nil || a.verifier == nil || a.replay == nil || a.mono == nil {
 		return Identity{}, ErrDenied
@@ -754,6 +754,11 @@ func (a *Authorizer) authorize(ctx context.Context, principal VerifiedPrincipal,
 	// concurrent identical uses yield exactly one success. Typed key, expiry-bounded storage.
 	key := replayKey{principal.Issuer(), principal.Audience(), principal.Version(), principal.Realm(), principal.Nonce()}
 	subject := string(principal.Subject().Kind) + "\x00" + principal.Subject().ID
+	// The consume is the one step that cannot be undone, so a request whose context has ended is
+	// refused before it: the nonce stays unspent for the caller's retry.
+	if ctx != nil && ctx.Err() != nil {
+		return Identity{}, ErrDenied
+	}
 	if !a.replay.consumeFor(key, subject, principal.ExpiresAtMS(), nowMS) {
 		return Identity{}, ErrDenied
 	}
