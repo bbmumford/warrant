@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 Brandon Miller-Mumford.
+ * Licensed under the MIT License; see LICENSE.
+ */
+
 // Package warrant is the scope-agnostic, receiver-pinned authority core. Like loom it
 // interprets NO axis itself; but the CORE —
 // never a consumer — enforces every authority invariant, and authority is RECEIVER-

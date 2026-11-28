@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 Brandon Miller-Mumford.
+ * Licensed under the MIT License; see LICENSE.
+ */
+
 // Package mint is the receiver-pinned seal root of warrant. Authenticity is a MAC,
 // not a copied secret: a Verifier holds a per-instance HMAC key (crypto/rand), Mint stamps the
 // principal with a TAG = HMAC(key, canonical(assertion)), and Verify recomputes the tag with the
