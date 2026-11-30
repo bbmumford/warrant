@@ -30,6 +30,7 @@ import (
 
 	"github.com/bbmumford/loom/pkg/rpc/scope"
 	"github.com/bbmumford/warrant/internal/mint"
+	"github.com/bbmumford/warrant/partitionid"
 )
 
 // ErrDenied is the SINGLE non-disclosing deny. Every failure — forged/unverified seal, wrong
@@ -118,7 +119,9 @@ func validSegment(s string, allowWildcard bool) bool {
 	return true
 }
 
-func validPartition(s string) bool { return validSegment(s, false) }
+// validPartition is the partition-id grammar the minting code refuses ids by, so a principal is
+// bound only to a partition that could have been minted.
+func validPartition(s string) bool { return partitionid.Valid(s) }
 
 // Capability is realm-namespaced: "<realm>:<resource>.<action>", optionally followed by one
 // parameter in parentheses, "<realm>:<resource>.<action>(<parameter>)". A leading "-" makes it a

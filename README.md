@@ -29,6 +29,8 @@ id, err := warrant.AuthorizeFromContext(ctx, az, "files.read", bodyPartition)
 
 `GlobalRoute` declares an operation that is not bound to a partition. A nil clock uses wall time.
 
+A partition-bound route binds only a partition id the grammar in `partitionid` admits (1 to 64 of a-z, 0-9, `_` and `-`). The package imports only the standard library, so code that mints partition ids checks each one with `partitionid.Check` without taking warrant's dependencies, and no partition can be created that a warrant could not bind.
+
 ## Dependencies
 
 - `github.com/bbmumford/loom/pkg/rpc/scope`: the scope tags warrant's routes
