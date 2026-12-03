@@ -1,7 +1,5 @@
 module github.com/bbmumford/warrant
 
-go 1.25.0
+go 1.27.4
 
-require github.com/bbmumford/loom v0.0.6
-
-replace github.com/bbmumford/loom => ../loom
+require github.com/bbmumford/loom v0.1.0
